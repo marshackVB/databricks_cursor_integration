@@ -1,0 +1,46 @@
+# A sample job for cursor_dabs.
+
+resources:
+  jobs:
+    model_hyperparameter_search:
+      name: model_hyperparameter_search
+
+      tasks:
+        - task_key: train_xgboost
+          python_wheel_task:
+            package_name: cursor_dabs
+            entry_point: train_xgboost
+            parameters:
+              - "--experiment-name"
+              - "${var.experiment_name}"
+              - "--n-trials"
+              - "${var.xgb_n_trials}"
+              - "--early-stopping-rounds"
+              - "${var.early_stopping_rounds}"
+              - "--min-precision"
+              - "${var.min_precision}"
+          environment_key: default
+        - task_key: train_catboost
+          python_wheel_task:
+            package_name: cursor_dabs
+            entry_point: train_catboost
+            parameters:
+              - "--experiment-name"
+              - "${var.experiment_name}"
+              - "--n-trials"
+              - "${var.cb_n_trials}"
+              - "--early-stopping-rounds"
+              - "${var.early_stopping_rounds}"
+              - "--min-precision"
+              - "${var.min_precision}"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              # By default we just include the .whl file generated for the cursor_dabs package.
+              # See https://docs.databricks.com/dev-tools/bundles/library-dependencies.html
+              # for more information on how to add other libraries.
+              - ../dist/*.whl
